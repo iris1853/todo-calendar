@@ -936,7 +936,7 @@ function showFx(el,ms){el.classList.remove('go');void el.offsetWidth;el.classLis
 function clearPop(subj,left){const c=$('clr');c.style.setProperty('--sc',sc(subj));c.innerHTML=`<b>クリア！</b><span>${esc(subj)} あと${left}つ</span>`;showFx(c,1400);buzz(20)}
 function hanko(subj,d){const h=$('hanko');h.innerHTML=hankoSVG(subj,d,sc(subj));showFx(h,1700);
   setTimeout(()=>{const m=$('main');if(m&&m.animate&&!RM.matches)m.animate([{transform:'none'},{transform:'translateY(3px)'},{transform:'translateY(-2px)'},{transform:'none'}],{duration:250});buzz([20,40,30])},230)}
-function confetti(d,tasks){const y=$('yay');const k=streakInfo(tasks).cur;y.innerHTML=`<b>${d===today()?'今日':'この日'}のぶん ぜんぶ終わり！</b><small>よくがんばりました${k>=2?`<span class="ystk">${k}日連続</span>`:''}</small>`;showFx(y,4000);buzz([30,60,30,60,60]);
+function confetti(d,tasks,withStamp){const y=$('yay');y.style.top=withStamp?'66%':'';const k=streakInfo(tasks).cur;y.innerHTML=`<b>${d===today()?'今日':'この日'}のぶん ぜんぶ終わり！</b><small>よくがんばりました${k>=2?`<span class="ystk">${k}日連続</span>`:''}</small>`;showFx(y,4000);buzz([30,60,30,60,60]);
   if(RM.matches)return;const c=$('cf'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,dpr=devicePixelRatio||1;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
   const cols=['#ff4d4f','#2f80ff','#8b5cf6','#10b981','#f59e0b','#fb6f1f','#ec4899','#ffd166'],R=(a,b)=>a+Math.random()*(b-a),pk=()=>cols[Math.random()*cols.length|0];
   const P=Array.from({length:160},()=>({x:W/2+R(-40,40),y:H*.55,vx:R(-7,7),vy:R(-14,-4),r:R(0,6.28),vr:R(-.15,.15),w:R(5,11),h:R(8,16),c:pk(),sw:R(0,6.28),vt:R(2.6,3.6)}));
@@ -951,7 +951,7 @@ function cheer(d,subj,el,tasks){tasks=tasks||st.tasks;const L=[];for(const t of 
   const subDone=L.some(x=>x.s===subj)&&L.filter(x=>x.s===subj).every(x=>x.ok),all=L.length>0&&L.every(x=>x.ok);
   if(subDone)setTimeout(()=>hanko(subj,d),el?330:0);
   else if(L.some(x=>x.s===subj&&x.ok)){const left=L.filter(x=>x.s===subj&&!x.ok).length;setTimeout(()=>clearPop(subj,left),el?200:0)}
-  if(all)setTimeout(()=>confetti(d,tasks),subDone?(el?330:0)+1700+500:(el?700:300))}
+  if(all)setTimeout(()=>confetti(d,tasks,subDone),subDone?(el?330:0)+600:(el?700:300))}
 /* 紙吹雪の前の「ため」：だんだん速く・強くなる振動と画面のふるえ */
 function buildUp(done){const D=2000;
   buzz([15,300,18,240,22,190,26,150,30,115,34,85,38,60,42,45,50,30,80]);
