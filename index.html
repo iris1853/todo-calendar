@@ -22,7 +22,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#hanko.go,#yay.go,#clr.go{opacity:1!important;transform:translate(-50%,-50%) rotate(-8deg)!important}#yay.go,#clr.go{transform:translate(-50%,-50%)!important}}
 </style>
 </head>
 <body>
@@ -932,10 +932,11 @@ function burst(el,color){if(!el||RM.matches)return;const r=el.getBoundingClientR
   buzz(15)}
 function hankoSVG(subj,d,c){const [,m,dd]=d.split('-').map(Number);const f="'Zen Kaku Gothic New','Hiragino Sans',sans-serif";const fs=subj.length>=3?20:26;
   return `<svg viewBox="0 0 120 120"><g filter="url(#ink)"><circle cx="60" cy="60" r="52" fill="none" stroke="${c}" stroke-width="5"/><circle cx="60" cy="60" r="45" fill="none" stroke="${c}" stroke-width="1.5"/><line x1="17" y1="46" x2="103" y2="46" stroke="${c}" stroke-width="1.5"/><line x1="17" y1="80" x2="103" y2="80" stroke="${c}" stroke-width="1.5"/><text x="60" y="37" text-anchor="middle" font-family="${f}" font-weight="700" font-size="13" fill="${c}">${m}.${dd}</text><text x="60" y="71" text-anchor="middle" font-family="${f}" font-weight="700" font-size="${fs}" fill="${c}">${esc(subj)}</text><text x="60" y="97" text-anchor="middle" font-family="${f}" font-weight="700" font-size="16" fill="${c}">済</text></g></svg>`}
-function clearPop(subj,left){const c=$('clr');c.style.setProperty('--sc',sc(subj));c.innerHTML=`<b>クリア！</b><span>${esc(subj)} あと${left}つ</span>`;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');buzz(20)}
-function hanko(subj,d){const h=$('hanko');h.innerHTML=hankoSVG(subj,d,sc(subj));h.classList.remove('go');void h.offsetWidth;h.classList.add('go');
+function showFx(el,ms){el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('go'),ms)}
+function clearPop(subj,left){const c=$('clr');c.style.setProperty('--sc',sc(subj));c.innerHTML=`<b>クリア！</b><span>${esc(subj)} あと${left}つ</span>`;showFx(c,1400);buzz(20)}
+function hanko(subj,d){const h=$('hanko');h.innerHTML=hankoSVG(subj,d,sc(subj));showFx(h,1700);
   setTimeout(()=>{const m=$('main');if(m&&m.animate&&!RM.matches)m.animate([{transform:'none'},{transform:'translateY(3px)'},{transform:'translateY(-2px)'},{transform:'none'}],{duration:250});buzz([20,40,30])},230)}
-function confetti(d,tasks){const y=$('yay');const k=streakInfo(tasks).cur;y.innerHTML=`<b>${d===today()?'今日':'この日'}のぶん ぜんぶ終わり！</b><small>よくがんばりました${k>=2?`<span class="ystk">${k}日連続</span>`:''}</small>`;y.classList.remove('go');void y.offsetWidth;y.classList.add('go');buzz([30,60,30,60,60]);
+function confetti(d,tasks){const y=$('yay');const k=streakInfo(tasks).cur;y.innerHTML=`<b>${d===today()?'今日':'この日'}のぶん ぜんぶ終わり！</b><small>よくがんばりました${k>=2?`<span class="ystk">${k}日連続</span>`:''}</small>`;showFx(y,4000);buzz([30,60,30,60,60]);
   if(RM.matches)return;const c=$('cf'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,dpr=devicePixelRatio||1;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
   const cols=['#ff4d4f','#2f80ff','#8b5cf6','#10b981','#f59e0b','#fb6f1f','#ec4899','#ffd166'],R=(a,b)=>a+Math.random()*(b-a),pk=()=>cols[Math.random()*cols.length|0];
   const P=Array.from({length:160},()=>({x:W/2+R(-40,40),y:H*.55,vx:R(-7,7),vy:R(-14,-4),r:R(0,6.28),vr:R(-.15,.15),w:R(5,11),h:R(8,16),c:pk(),sw:R(0,6.28),vt:R(2.6,3.6)}));
