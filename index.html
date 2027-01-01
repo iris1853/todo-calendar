@@ -944,9 +944,9 @@ function cheer(d,subj,el,tasks){tasks=tasks||st.tasks;const L=[];for(const t of 
 /* 紙吹雪の前の「ため」：だんだん速く・強くなる振動と画面のふるえ */
 function buildUp(done){const D=2000;
   buzz([15,300,18,240,22,190,26,150,30,115,34,85,38,60,42,45,50,30,80]);
-  const m=$('main');if(m&&m.animate&&!RM.matches){const k=[];const n=34;for(let i=0;i<=n;i++){const p=i/n,a=(0.6+p*p*5.4)*(i%2?1:-1);k.push({transform:`translate(${a}px,${-Math.abs(a)*0.35}px)`,offset:Math.pow(p,0.75)})}k[k.length-1].transform='none';m.animate(k,{duration:D,easing:'linear'})}
+  /* 画面の揺れは出さない（スマホ本体の振動だけ） */
   const pb=document.querySelector('.tlist .prog .bar');if(pb&&pb.animate&&!RM.matches)pb.animate([{boxShadow:'0 0 0 0 rgba(255,90,54,0)'},{boxShadow:'0 0 0 4px rgba(255,90,54,.25)',offset:.5},{boxShadow:'0 0 0 9px rgba(255,90,54,.35)'}],{duration:D,easing:'ease-in'});
-  const cb=document.querySelector('.tlist .prog b');if(cb&&cb.animate&&!RM.matches){cb.style.display='inline-block';cb.animate([{transform:'scale(1)',color:'var(--ink)'},{transform:'scale(1.15) rotate(-3deg)',offset:.6},{transform:'scale(1.45) rotate(3deg)',color:'var(--ac)'}],{duration:D,easing:'ease-in'})}
+  const cb=document.querySelector('.tlist .prog b');if(cb&&cb.animate&&!RM.matches){cb.style.display='inline-block';cb.animate([{transform:'scale(1)',color:'var(--ink)'},{transform:'scale(1.15)',offset:.6},{transform:'scale(1.45)',color:'var(--ac)'}],{duration:D,easing:'ease-in'})}
   setTimeout(done,D)}
 
 /* ===== 連続日数・はんこ帳 ===== */
