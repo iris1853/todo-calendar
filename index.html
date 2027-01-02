@@ -57,7 +57,7 @@ main{padding:16px 0 80px}
 .seg{display:inline-flex;background:var(--sub);border-radius:10px;padding:3px;margin-bottom:10px}
 .seg button{border:0;background:none;border-radius:8px;padding:5px 16px;min-height:34px;font-weight:700;font-size:14px;color:var(--mute)}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.tg{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:3px;font-size:13px;--rh:60px}
+.tg{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:3px;font-size:13px;--rh:60px}
 .tg .dh{text-align:center;padding:5px 2px;border-radius:10px;border:1px solid var(--line);line-height:1.25;background:none;font-size:12px;color:var(--mute)}
 .tg .dh b{display:block;font-size:15px;color:var(--ink)}
 .tg .dh.today{background:var(--ac);border-color:var(--ac);color:#fff}.tg .dh.today b{color:#fff}
@@ -75,7 +75,7 @@ main{padding:16px 0 80px}
 .cl.aft{background:none;border-style:dashed;border-top-width:1px;min-height:40px}
 .cl.rv{min-height:44px}
 .evc{background:var(--warn);border-radius:8px;padding:5px 6px;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;text-align:center;border:0}
-@media(max-width:520px){.tg{grid-template-columns:30px repeat(6,minmax(0,1fr));gap:2px;font-size:12px;--rh:54px}.cl{padding:5px 1px;min-height:54px}.cl b{font-size:12px}.cl small{display:none}.cl.evb small{display:block;font-size:9.5px}.cl.evb b{font-size:11px}.tg .pl small{display:none}.tg .dh b{font-size:13px}.tg .dh small{display:none}.evc{font-size:10px;padding:3px 2px}}
+@media(max-width:520px){.tg{grid-template-columns:26px repeat(7,minmax(0,1fr));gap:2px;font-size:12px;--rh:54px}.cl{padding:5px 1px;min-height:54px}.cl b{font-size:12px}.cl small{display:none}.cl.evb small{display:block;font-size:9.5px}.cl.evb b{font-size:11px}.tg .pl small{display:none}.tg .dh b{font-size:13px}.tg .dh small{display:none}.evc{font-size:10px;padding:3px 2px}}
 /* やることカレンダー */
 .tc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .tc .tch{display:none}
@@ -521,7 +521,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 
 /* 曜日見出し：小さな曜日・丸い日付・締切バッジ */
 .tg .dh,.g .h{display:flex!important;flex-direction:column;align-items:center;gap:2px;background:none!important;box-shadow:none!important;padding:4px 0 6px}
-.tg .dh .wd,.g .h .wd{font-size:11px;letter-spacing:.08em;color:var(--mute);font-weight:500}
+.tg .dh .wd,.g .h .wd{font-size:11px;letter-spacing:.08em;color:var(--mute);font-weight:500}.tg .dh .wd.su{color:var(--red)}
 .tg .dh .dn,.g .h .dn{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:17px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 .tg .dh.today .wd,.g .h.today .wd{color:var(--ac)}
 .tg .dh.today .dn,.g .h.today .dn{background:color-mix(in srgb,var(--ac) 16%,var(--bg));color:var(--ac)}
@@ -603,10 +603,10 @@ function lastEnd(){const ps=periods();for(let i=ps.length-1;i>=0;i--){const ms=S
 const fmtMin=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 const range=t=>{if(/放課後|限後/.test(String(t||'')))return [lastEnd(),1440];const ms=String(t||'').match(/\d{1,2}[:：]\d{2}/g);if(!ms)return null;const a=toMin(ms[0]),b=ms[1]?toMin(ms[1]):a+50;return b>a?[a,b]:null};
 const modeBtns=()=>`<span class="mb"><button class="sm ${cMode==='month'?'on':''}" data-a="toM" aria-pressed="${cMode==='month'}" aria-label="月の表示">月</button><button class="sm ${cMode==='week'?'on':''}" data-a="toW" aria-pressed="${cMode==='week'}" aria-label="週の表示">週</button></span>`;
-function weekStartC0(){const t=today(),dow=pd(t).getDay();return dow===0?shift(t,1):dow===6?shift(t,2):monday(t)}
-function weekStartC(){const t=today(),dow=pd(t).getDay();return shift(dow===0?shift(t,1):dow===6?shift(t,2):monday(t),cwOff*7)}
+function weekStartC0(){return monday(today())}
+function weekStartC(){return shift(monday(today()),cwOff*7)}
 function vWeek(){
-  const td=today(),ws=weekStartC(),we=shift(ws,5);
+  const td=today(),ws=weekStartC(),we=shift(ws,6);
   if(!sel||sel<ws||sel>shift(ws,6))sel=td>=ws&&td<=we?td:ws;
   let h=`<div class="nav"><span class="t">${esc(md(ws))} 〜 ${esc(md(we))}</span>${modeBtns()}<span class="sp"></span><button class="ib" data-a="cw" data-d="-1" aria-label="前の週">‹</button><button class="ib" data-a="cw" data-d="1" aria-label="次の週">›</button></div>`;
   return h+weekGrid(ws)+vDay(sel);
@@ -614,10 +614,10 @@ function vWeek(){
 function weekGrid(ws){
   const td=today();const pp=periods();
   const ps=[...pp.map(p=>({p:String(p.p),time:p.time})),{p:'A',time:fmtMin(lastEnd())+'〜',after:true}];const N=ps.length;
-  const D=[0,1,2,3,4,5].map(i=>shift(ws,i));
+  const D=[0,1,2,3,4,5,6].map(i=>shift(ws,i));
   const rowEv=D.map(d=>examOn(d).length?[]:evOn(d).filter(v=>!(v.replace||range(v.time))));const O=rowEv.some(a=>a.length)?1:0;
   let g=`<div class="tg" style="grid-template-rows:auto ${O?'auto ':''}repeat(${N-1},minmax(var(--rh),auto)) minmax(40px,auto)"><div></div>`;
-  D.forEach((d,i)=>{const ex=examOn(d);g+=`<button class="dh ${d===td?'today':''} ${d===sel?'sel':''} ${ex.length?'exd':''}" style="grid-column:${i+2};grid-row:1" data-a="pick" data-d="${d}"><span class="wd">${'月火水木金土'[i]}</span><span class="dn">${pd(d).getDate()}</span>${dueBadge(d)}${ex.length?`<small>${esc(ex[0].exam)}</small>`:''}</button>`});
+  D.forEach((d,i)=>{const ex=examOn(d);g+=`<button class="dh ${d===td?'today':''} ${d===sel?'sel':''} ${ex.length?'exd':''}" style="grid-column:${i+2};grid-row:1" data-a="pick" data-d="${d}"><span class="wd ${i===6?'su':''}">${'月火水木金土日'[i]}</span><span class="dn">${pd(d).getDate()}</span>${dueBadge(d)}${ex.length?`<small>${esc(ex[0].exam)}</small>`:''}</button>`});
   if(O){g+=`<div class="pl" style="grid-column:1;grid-row:2">予定</div>`;rowEv.forEach((a,i)=>{if(a.length)g+=`<button class="evc" style="grid-column:${i+2};grid-row:2" data-a="ev" data-id="${esc(a[0].id)}">${a.map(v=>esc(v.title)+(v.time?' '+esc(v.time):'')).join('・')}</button>`})}
   ps.forEach((p,r)=>{g+=`<div class="pl" style="grid-column:1;grid-row:${r+2+O}">${p.after?`<b class="af">放課後</b><small>${esc(p.time)}</small>`:`<b>${esc(p.p)}</b><small>${esc(String(p.time||'').split(/[〜~]/)[0])}</small>`}</div>`});
   const cs=cells();
@@ -684,7 +684,7 @@ function vMonth(){
   }
   h+='</div>';
   if(openW.has(w)){const inW=sel>=w&&sel<=shift(w,6);
-    h+=`<div class="wexp"><div class="wexh"><span>${esc(md(w))} 〜 ${esc(md(shift(w,5)))} の時間割</span><button class="sm" data-a="wclose" data-w="${w}">閉じる ▴</button></div>${weekGrid(w)}${inW?vDay(sel):''}</div>`}
+    h+=`<div class="wexp"><div class="wexh"><span>${esc(md(w))} 〜 ${esc(md(shift(w,6)))} の時間割</span><button class="sm" data-a="wclose" data-w="${w}">閉じる ▴</button></div>${weekGrid(w)}${inW?vDay(sel):''}</div>`}
   else h+=`<button class="wopenbtn" data-a="wopen" data-w="${w}" aria-label="${esc(md(w))}の週の時間割を開く">▾</button>`;
   }
   return h;
@@ -1199,7 +1199,7 @@ $('main').addEventListener('click',async e=>{
   else if(a==='td'){tdOff+=+b.dataset.d;render()}
   else if(a==='td0'){tdOff=0;render()}
   else if(a==='tdAdd')taskSheet(null,null,b.dataset.d,b.dataset.d);
-  else if(a==='wopen'){const w=b.dataset.w;openW.add(w);if(!(sel>=w&&sel<=shift(w,6)))sel=shift(w,Math.min(Math.max(diff(w,today()),0),5));render()}
+  else if(a==='wopen'){const w=b.dataset.w;openW.add(w);if(!(sel>=w&&sel<=shift(w,6)))sel=shift(w,Math.min(Math.max(diff(w,today()),0),6));render()}
   else if(a==='wclose'){openW.delete(b.dataset.w);render()}
   else if(a==='toW'){cMode='week';cwOff=0;sel=null;render()}
   else if(a==='toM'){cMode='month';mOff=0;sel=null;render()}
