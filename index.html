@@ -213,7 +213,7 @@ main{padding:16px 0 80px}
 #toast button{background:none;border:0;color:#9db7ff;font-weight:700;min-height:34px}
 </style>
 <div id="ov" role="dialog" aria-modal="true"><div id="sh"></div></div>
-<div id="hanko" aria-hidden="true"></div><canvas id="cf" aria-hidden="true"></canvas><div id="yay" role="status"></div><div id="clr" role="status" aria-live="polite"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg><div id="viewer" hidden role="dialog" aria-modal="true" aria-label="アーカイブを見る"><div class="vh"><button type="button" id="vclose" aria-label="閉じる">×</button><b id="vtitle"></b></div><div class="vload" id="vload">読み込み中…</div><iframe id="vframe" title="アーカイブの中身" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals" hidden></iframe></div><div id="toast"><span id="tt"></span><button id="tu" hidden>元に戻す</button></div>
+<div id="hanko" aria-hidden="true"></div><canvas id="cf" aria-hidden="true"></canvas><div id="yay" role="status"></div><div id="clr" role="status" aria-live="polite"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg><div id="scd" hidden></div><div id="viewer" hidden role="dialog" aria-modal="true" aria-label="アーカイブを見る"><div class="vh"><button type="button" id="vclose" aria-label="閉じる">×</button><b id="vtitle"></b></div><div class="vload" id="vload">読み込み中…</div><iframe id="vframe" title="アーカイブの中身" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals" hidden></iframe></div><div id="toast"><span id="tt"></span><button id="tu" hidden>元に戻す</button></div>
 
 <style>
 /* ===== 全体をカレンダー（月）と同じシンプルな見た目にそろえる ===== */
@@ -416,6 +416,28 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .setg .row{display:flex;gap:8px;flex-wrap:wrap}.setg .row>*{flex:1 1 140px}
 
 .blk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s,box-shadow .15s}.blk.pressing{filter:brightness(.96)}.blk.held{transform:scale(1.03);box-shadow:0 8px 22px rgba(0,0,0,.18);z-index:5}
+
+/* セルフチェック */
+.cks{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.ckr{display:flex;gap:6px}.ckr input{flex:1}
+.ckx{flex:none;width:40px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);border-radius:10px;font-size:16px;cursor:pointer}
+#scd{position:fixed;inset:0;z-index:40;background:rgba(10,12,16,.45);display:flex;align-items:flex-end;justify-content:center}
+#scd[hidden]{display:none}
+.scbox{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:600px){#scd{align-items:center}.scbox{border-radius:18px}}
+.scbox h3{margin:0;font-size:18px}.scs{font-size:12.5px;font-weight:700;margin:3px 0 6px}
+.scl{font-size:12px;font-weight:700;color:var(--mute);margin:12px 0 4px}
+.scq{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;margin:6px 0;font-size:14px;line-height:1.45}
+.scq>span:first-child{flex:1}.scb{flex:none;display:flex;gap:6px}
+.scb button{min-height:36px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.scb button[data-v=y][aria-pressed=true]{background:#10b981;border-color:#10b981;color:#fff}
+.scb button[data-v=n][aria-pressed=true]{background:color-mix(in srgb,#fb6f1f 12%,var(--bg));border-color:#fb6f1f;color:#c2410c}
+.scq.y{border-color:#10b981}.scq.n{border-color:#fb6f1f}
+.scmsg{margin-top:10px;background:color-mix(in srgb,#fb6f1f 10%,var(--bg));color:#c2410c;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:700}
+#scok:disabled{opacity:.45;cursor:not-allowed}
+.scst{display:flex;flex-direction:column;align-items:center;gap:4px;margin:12px 0 0}.scst[hidden]{display:none}
+#scstamp{width:118px;height:118px;border-radius:50%;border:0;padding:6px;background:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.16);transform:rotate(-12deg);cursor:pointer}
+#scstamp svg{width:100%;height:100%;display:block}
+.scst span{font-size:13.5px;font-weight:700;color:var(--ink)}
 /* アーカイブ */
 @media(max-width:520px){.tabs button{padding:8px 6px;font-size:13.5px}}
 .arc h2{margin:0;font-size:20px}.arc .top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}.arc .top .sp{flex:1}
@@ -763,16 +785,19 @@ function taskSheet(t,subj,start,due){
     <div class="f"><label for="ft">内容</label><input name="t" id="ft" required maxlength="60" value="${esc(v.title)}" placeholder="例：問題集"></div>
     <div class="f"><label for="fd">やること（ページ・問題番号など）</label><textarea name="d" id="fd" maxlength="300" placeholder="例：p.12〜18、問1〜問5">${esc(v.detail||'')}</textarea></div>
     <div class="two"><div class="f"><label for="fa">始める日</label><input type="date" name="a" id="fa" value="${esc(v.start||'')}"></div><div class="f"><label for="fb">締切</label><input type="date" name="b" id="fb" required value="${esc(v.due||'')}"></div></div>
+    <div class="f"><label>完了の前の確認（この課題だけ）</label><div class="cks" id="cks">${(v.checks||[]).map(ckRow).join('')}</div><button type="button" class="sm" id="ckadd">＋ 確認を追加</button></div>
     ${btns(t?'<button type="button" class="gh" id="fdel" style="margin-right:auto;color:var(--red)">削除</button>':'')}</form>`,
   async f=>{
     let s=f.get('s');if(s==='__other')s=String(f.get('so')||'').trim();
     const title=String(f.get('t')||'').trim(),due=f.get('b');let a=f.get('a')||due;
     if(!s||!title||!isD(due)){$('er').textContent='科目・内容・締切を入れてください';return false}
     if(a>due)a=due;
-    const data={...(t?strip(t):{}),subject:s,title,detail:String(f.get('d')||'').trim(),start:a,due,done:t?!!t.done:false,doneAt:t?t.doneAt||0:0,createdAt:t?t.createdAt:Date.now()};
+    const data={...(t?strip(t):{}),subject:s,title,detail:String(f.get('d')||'').trim(),checks:f.getAll('ck').map(x=>String(x).trim()).filter(Boolean).slice(0,12),start:a,due,done:t?!!t.done:false,doneAt:t?t.doneAt||0:0,createdAt:t?t.createdAt:Date.now()};
     open.add(s);
     if(t)await put('tasks',t.id,data);else await add('tasks',data);
   });
+  $('ckadd').onclick=()=>{const c=$('cks');if(c.children.length>=12)return;c.insertAdjacentHTML('beforeend',ckRow(''));c.lastElementChild.querySelector('input').focus()};
+  $('cks').addEventListener('click',e=>{const x=e.target.closest('.ckx');if(x)x.parentElement.remove()});
   $('fs').onchange=e=>{$('fo').hidden=e.target.value!=='__other';if(!t&&!due&&e.target.value!=='__other')$('fb').value=nextClass(e.target.value)};
   if(t)$('fdel').onclick=async()=>{close();const c=strip(t);await del('tasks',t.id);toast('削除しました',()=>put('tasks',t.id,c))};
 }
@@ -1045,6 +1070,26 @@ function reviewSheet(R){const n=R.tasks.length+R.events.length+R.exams.length;
   $('impre').onclick=importSheet;
   $('sh').querySelectorAll('.rvi>input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>cb.parentElement.classList.toggle('off',!cb.checked)))}
 $('camb').addEventListener('click',importSheet);
+
+/* ===== 完了の前のセルフチェック ===== */
+const COMMON_CK=['今日予定した範囲は、全部終わった？','丸つけ・解き直し・清書など、必要な仕上げまで終わった？','何も見ずに、自分でできる状態になった？'];
+function ckRow(v){return `<div class="ckr"><input name="ck" maxlength="40" value="${esc(v)}" placeholder="例：×の問題を解き直した" aria-label="確認の項目"><button type="button" class="ckx" aria-label="この確認を消す">×</button></div>`}
+function selfCheck(t,d,onOK){const own=(t.checks||[]).filter(Boolean),v=d?((t.plan||{})[d]||{}):{};
+  const items=[...own.map(q=>({q,g:'own'})),...COMMON_CK.map(q=>({q,g:'com'}))];
+  const row=(it,i)=>`<div class="scq" data-i="${i}"><span>${esc(it.q)}</span><span class="scb"><button type="button" data-v="y" aria-pressed="false">できた</button><button type="button" data-v="n" aria-pressed="false">まだ</button></span></div>`;
+  let h=`<div class="scbox" role="dialog" aria-modal="true" aria-labelledby="sch"><h3 id="sch">完了の前にセルフチェック</h3><div class="scs" style="color:${sc(t.subject)}">${esc(t.subject)}・${esc(t.title)}　${d?esc(fmt(d))+(v.t?' '+esc(v.t):''):'課題全体'}</div>`;
+  if(own.length)h+=`<div class="scl">この課題の確認</div>`+items.filter(x=>x.g==='own').map((x,i)=>row(x,i)).join('');
+  h+=`<div class="scl">いつもの確認</div>`+items.filter(x=>x.g==='com').map((x,i)=>row(x,own.length+i)).join('');
+  h+=`<div class="scmsg" id="scmsg" hidden>「まだ」のところを終わらせてから、完了にしよう</div><div class="scst" id="scst" hidden><button type="button" id="scstamp" aria-label="済のはんこを押して完了にする">${hankoSVG(t.subject,d||today(),sc(t.subject))}</button><span>はんこを押して完了！</span></div>
+  <div class="bt"><button type="button" class="gh" id="scx">とじる</button><button type="button" class="pri" id="scok" disabled>完了にする</button></div></div>`;
+  const w=$('scd');w.innerHTML=h;w.hidden=false;const ans=new Array(items.length).fill(null);
+  const upd=()=>{const all=ans.every(x=>x==='y'),no=ans.some(x=>x==='n');$('scmsg').hidden=!no;const st0=$('scst'),was=!st0.hidden;st0.hidden=!all;$('scok').hidden=all;
+    if(all&&!was){st0.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'});const b=$('scstamp');b.animate&&!RM.matches&&b.animate([{transform:'scale(.4) rotate(-30deg)',opacity:0},{transform:'scale(1.08) rotate(-10deg)',opacity:1},{transform:'scale(1) rotate(-12deg)'}],{duration:420,easing:'ease-out'})}};
+  w.querySelectorAll('.scq').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const i=+q.dataset.i;ans[i]=b.dataset.v;
+    q.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));q.classList.toggle('y',b.dataset.v==='y');q.classList.toggle('n',b.dataset.v==='n');upd()}));
+  const shut=()=>{w.hidden=true;w.innerHTML=''};$('scx').onclick=shut;w.onclick=e=>{if(e.target===w)shut()};
+  $('scstamp').onclick=()=>{const b=$('scstamp');b.disabled=true;buzz(25);const fin=()=>{shut();onOK()};if(b.animate&&!RM.matches){b.animate([{transform:'scale(1) rotate(-12deg)'},{transform:'scale(.82) rotate(-12deg)',filter:'brightness(.9)'},{transform:'scale(1) rotate(-12deg)'}],{duration:260,easing:'ease-in-out'}).onfinish=fin}else fin()};setTimeout(()=>{const f=w.querySelector('.scq button');f&&f.focus()},50)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scd').hidden){$('scd').hidden=true;$('scd').innerHTML=''}});
 /* ===== ごほうび ===== */
 const SUMI='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="1"/><text x="20" y="25.6" text-anchor="middle" font-size="15.5" font-weight="700" fill="currentColor" font-family="Zen Kaku Gothic New,Hiragino Sans,sans-serif">済</text></svg>';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1188,7 +1233,9 @@ function planSheet(t){
     a.forEach(r=>r.classList.toggle('ok',r.querySelector('input[type=checkbox]').checked));
     const all=$('sh').querySelector('input[name=done]').checked;const v=all?100:pctOf(a.map(r=>({t:!!r.querySelector('.pt').value.trim(),ok:r.querySelector('input[type=checkbox]').checked})));$('pcnt').textContent=v+'%';$('pfill').style.width=v+'%'};
   $('sh').querySelector('form').addEventListener('input',cnt);cnt();
-  $('sh').querySelector('.prs').addEventListener('change',e=>{const i=e.target;if(i.type==='checkbox'&&i.checked){const sp=i.nextElementSibling;pop(sp);burst(sp,sc(t.subject))}});
+  $('sh').querySelector('.prs').addEventListener('change',e=>{const i=e.target;if(i.type==='checkbox'&&i.checked){i.checked=false;const d=i.name.slice(2),pv=String(($('sh').querySelector(`[name="p_${d}"]`)||{}).value||'');
+    selfCheck({...t,plan:{...(t.plan||{}),[d]:{...((t.plan||{})[d]||{}),t:pv}}},d,()=>{i.checked=true;i.dispatchEvent(new Event('input',{bubbles:true}));const sp=i.nextElementSibling;pop(sp);burst(sp,sc(t.subject))})}});
+  {const al=$('sh').querySelector('input[name=done]');al.addEventListener('change',()=>{if(al.checked){al.checked=false;selfCheck(t,null,()=>{al.checked=true})}})}
   $('pedit').onclick=()=>taskSheet(t);
   const tr=$('sh').querySelector('.pr.td');if(tr)setTimeout(()=>tr.scrollIntoView({block:'center'}),30);
 }
@@ -1252,8 +1299,9 @@ $('main').addEventListener('click',async e=>{
   else if(a==='new'){const ws=shift(monday(today()),wOff*7);taskSheet(null,b.dataset.s,wOff?ws:today())}
   else if(a==='dd'){dSel=shift(dSel||today(),+b.dataset.d);render()}
   else if(a==='d0'){dSel=today();render()}
-  else if(a==='pday'){const t=st.tasks.find(x=>x.id===b.dataset.id);if(!t)return;const d=b.dataset.d;const ok=!((t.plan||{})[d]||{}).ok;flipT0=performance.now();const lab=((t.plan||{})[d]||{}).t||t.title;
-    await setPlan(t,d,{ok});if(ok){toast(`「${lab}」完了`);cheer(d,t.subject,document.querySelector(`${b.classList.contains('bck')?'.blk .bck':'.dr .ck'}[data-id="${CSS.escape(t.id)}"][data-d="${d}"]`)||b)}}
+  else if(a==='pday'){const t=st.tasks.find(x=>x.id===b.dataset.id);if(!t)return;const d=b.dataset.d;const ok=!((t.plan||{})[d]||{}).ok;const lab=((t.plan||{})[d]||{}).t||t.title;const isB=b.classList.contains('bck');
+    const go=async()=>{flipT0=performance.now();await setPlan(t,d,{ok});if(ok){toast(`「${lab}」完了`);cheer(d,t.subject,document.querySelector(`${isB?'.blk .bck':'.dr .ck'}[data-id="${CSS.escape(t.id)}"][data-d="${d}"]`)||b)}};
+    if(ok)selfCheck(t,d,go);else go()}
   else if(a==='addlife'){lifeSheet(b.dataset.d,null)}
   else if(a==='unlife'){const d=b.dataset.d,k=b.dataset.k,L=lifeOn(d).find(x=>x.key===k);await setLife(d,k,{off:true});if(L)toast(`「${L.title}」を外しました`,()=>setLife(d,k,{off:false}))}
   else if(a==='unsch'){const t=st.tasks.find(x=>x.id===b.dataset.id);if(t){const d=b.dataset.d,pv=planEntry(t,d);await setPlan(t,d,{at:null});toast(`「${(pv&&pv.t)||t.title}」を予定表から外しました`,()=>restorePlan(t.id,d,pv))}}
