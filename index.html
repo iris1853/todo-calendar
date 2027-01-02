@@ -415,6 +415,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .setg h4{margin:18px 0 6px;font-size:14px}.setg p{font-size:13px;color:var(--mute);margin:0 0 8px;line-height:1.6}
 .setg .row{display:flex;gap:8px;flex-wrap:wrap}.setg .row>*{flex:1 1 140px}
 
+.blk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s,box-shadow .15s}.blk.pressing{filter:brightness(.96)}.blk.held{transform:scale(1.03);box-shadow:0 8px 22px rgba(0,0,0,.18);z-index:5}
 /* アーカイブ */
 @media(max-width:520px){.tabs button{padding:8px 6px;font-size:13.5px}}
 .arc h2{margin:0;font-size:20px}.arc .top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}.arc .top .sp{flex:1}
@@ -834,7 +835,7 @@ function dayTaskSheet(t,d){const v=(t.plan||{})[d]||{t:''};
   async f=>{const a=+f.get('a'),l=a<0?null:Math.min(+f.get('l'),T1-a);const patch={t:String(f.get('t')||'').trim()};
     if(a<0)patch.at=null;else{patch.at=hm(a);patch.len=l}await setPlan(t,d,patch)});
   $('dall').onclick=()=>{close();planSheet(t)};
-  if(v.at)$('ddel').onclick=async()=>{close();await setPlan(t,d,{at:null})}}
+  if(v.at)$('ddel').onclick=async()=>{close();const pv=planEntry(t,d);await setPlan(t,d,{at:null});toast(`「${v.t||t.title}」を予定表から外しました`,()=>restorePlan(t.id,d,pv))}}
 function lifeSheet(d,b){
   const opts=(a,b2,st0,v)=>{let o='';for(let m=a;m<=b2;m+=st0)o+=`<option value="${m}" ${m===v?'selected':''}>${st0===15&&a>=T0?hm(m):(m>=60?Math.floor(m/60)+'時間'+(m%60?m%60+'分':''):m+'分')}</option>`;return o};
   const at=b?mn(b.at):18*60,len=b?b.len||60:60;
@@ -867,7 +868,7 @@ function vArcList(){
   const L=arcFiltered();let h='';
   if(!L.length)h+=`<div class="empty">見つかりませんでした</div>`;
   const groups={};L.forEach(a=>(groups[a.subject||'その他']=groups[a.subject||'その他']||[]).push(a));
-  for(const g of Object.keys(groups).sort((a,b)=>a.localeCompare(b,'ja')))h+=`<h3 style="--sc:${sc(g)}">${esc(g)}<em>${groups[g].length}件</em></h3><div class="acards">${groups[g].map(a=>`<div class="acard" role="button" tabindex="0" style="--sc:${sc(g)}" data-a="arcopen" data-id="${esc(a.id)}"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="tx"><b>${esc(a.title)}</b><small>${esc(fmt(new Date(a.createdAt||Date.now()).toLocaleDateString('sv')))}　${kb(a.size||0)}</small>${(a.tags||[]).length?`<span class="tg">${a.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</span>`:''}</span><button class="more" data-a="arcedit" data-id="${esc(a.id)}" aria-label="${esc(a.title)}の編集">⋯</button></div>`).join('')}</div>`;
+  for(const g of Object.keys(groups).sort((a,b)=>a.localeCompare(b,'ja')))h+=`<h3 style="--sc:${sc(g)}">${esc(g)}<em>${groups[g].length}件</em></h3><div class="acards">${groups[g].map(a=>`<div class="acard" role="button" tabindex="0" style="--sc:${sc(g)}" data-a="arcopen" data-id="${esc(a.id)}"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="tx"><b>${esc(a.title)}</b><small>${esc(fmt(new Date(a.updatedAt||a.createdAt||Date.now()).toLocaleDateString('sv')))}${a.updatedAt?' 更新':''}　${kb(a.size||0)}</small>${(a.tags||[]).length?`<span class="tg">${a.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</span>`:''}</span><button class="more" data-a="arcedit" data-id="${esc(a.id)}" aria-label="${esc(a.title)}の編集">⋯</button></div>`).join('')}</div>`;
   return h}
 function parseTags(v){return [...new Set(String(v||'').split(/[,、，\s#]+/).map(x=>x.trim()).filter(Boolean))].slice(0,10)}
 function arcForm(a){const subs=[...new Set([...subjects(),...arcSubjects()])];
@@ -886,14 +887,16 @@ function arcAddSheet(){let file=null,html='';
     const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=Math.ceil(html.length/CH),pg=$('arcpg');pg.hidden=false;
     const meta={title:fm.title.value.trim()||'無題',subject:fm.subject.value.trim()||'その他',tags:parseTags(fm.tags.value),size:new Blob([html]).size,parts:n,fname:file.name,createdAt:Date.now()};
     try{for(let i=0;i<n;i++){await arcPutPart(id,i,html.slice(i*CH,(i+1)*CH));pg.firstElementChild.style.width=Math.round((i+1)/(n+1)*100)+'%'}
-      await put('archive',id,meta);pg.firstElementChild.style.width='100%';arcMem[id]=html;toast('アーカイブに追加しました');close();if(tab!=='arc'){tab='arc';render()}}
+      await put('archive',id,meta);pg.firstElementChild.style.width='100%';arcMem[id+':0']=html;toast('アーカイブに追加しました');close();if(tab!=='arc'){tab='arc';render()}}
     catch(x){btn.disabled=false;$('er').textContent='追加できませんでした。電波の良いところでもう一度お試しください'}})}
-async function arcPutPart(id,i,s){if(db){await db.collection('archiveParts').doc(id+'_'+i).set({aid:id,i,s});return}try{localStorage.setItem('gn-arc-'+id+'_'+i,s)}catch(e){}}
+function partId(id,rev,i){return rev?`${id}_r${rev}_${i}`:`${id}_${i}`}
+async function arcPutPart(id,i,s,rev){const pid=partId(id,rev,i);if(db){await db.collection('archiveParts').doc(pid).set({aid:id,i,s});return}try{localStorage.setItem('gn-arc-'+pid,s)}catch(e){}}
+async function arcDelParts(id,rev,n){for(let i=0;i<(n||1);i++){const pid=partId(id,rev,i);if(db){try{await db.collection('archiveParts').doc(pid).delete()}catch(e){}}else{try{localStorage.removeItem('gn-arc-'+pid)}catch(e){}}}}
 function getOnce(ref){if(ref.get)return ref.get();return new Promise((res,rej)=>{let u=null;u=ref.onSnapshot(s=>{try{u&&u()}catch(e){}res(s)},rej)})}
-async function arcLoad(a,onP){if(arcMem[a.id])return arcMem[a.id];let out='';
-  for(let i=0;i<(a.parts||1);i++){let s=null;if(db){const d=await getOnce(db.collection('archiveParts').doc(a.id+'_'+i));s=d.exists?(d.data()||{}).s:null}else{try{s=localStorage.getItem('gn-arc-'+a.id+'_'+i)}catch(e){}}
+async function arcLoad(a,onP){const ck=a.id+':'+(a.rev||0);if(arcMem[ck])return arcMem[ck];let out='';
+  for(let i=0;i<(a.parts||1);i++){const pid=partId(a.id,a.rev,i);let s=null;if(db){const d=await getOnce(db.collection('archiveParts').doc(pid));s=d.exists?(d.data()||{}).s:null}else{try{s=localStorage.getItem('gn-arc-'+pid)}catch(e){}}
     if(s==null)throw new Error('missing');out+=s;onP&&onP((i+1)/(a.parts||1))}
-  arcMem[a.id]=out;return out}
+  arcMem[ck]=out;return out}
 const LS_SHIM='<script>try{window.localStorage.getItem("x")}catch(e){try{var m={};Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}})}catch(_){}}<\/script>';
 async function arcOpen(id){const a=st.archive.find(x=>x.id===id);if(!a)return;const v=$('viewer'),fr=$('vframe'),ld=$('vload');
   $('vtitle').textContent=a.title;fr.hidden=true;fr.removeAttribute('srcdoc');ld.hidden=false;ld.textContent='読み込み中…';v.hidden=false;document.body.style.overflow='hidden';history.pushState({viewer:1},'');
@@ -904,12 +907,22 @@ function arcClose(fromPop){const v=$('viewer');if(v.hidden)return;v.hidden=true;
 $('vclose').addEventListener('click',()=>arcClose(false));
 addEventListener('popstate',()=>arcClose(true));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('viewer').hidden)arcClose(false)});
-function arcEditSheet(id){const a=st.archive.find(x=>x.id===id);if(!a)return;
-  sheet(`<form class="imp"><h3>アーカイブを編集</h3>${arcForm(a)}<div class="err" id="er"></div>
+function arcEditSheet(id){const a=st.archive.find(x=>x.id===id);if(!a)return;let html='',file=null;
+  sheet(`<form class="imp"><h3>アーカイブを編集</h3>${arcForm(a)}
+    <div class="f"><label>ファイル</label><label class="pick" style="padding:14px 12px"><span>新しいファイルに入れ替える</span><small id="arcfn">今のファイル：${esc(a.fname||'')}（${kb(a.size||0)}）</small><input type="file" id="arcf" accept=".html,.htm,text/html"></label></div>
+    <div class="prog2" id="arcpg" hidden><i></i></div><div class="err" id="er"></div>
     <div class="bt"><button type="button" class="gh" id="arcdel" style="margin-right:auto;color:var(--red)">削除</button><button type="button" class="gh" data-x>やめる</button><button class="pri">保存</button></div></form>`,
-    async f=>{await put('archive',id,{...strip(a),title:String(f.get('title')||'').trim()||a.title,subject:String(f.get('subject')||'').trim()||'その他',tags:parseTags(f.get('tags'))});toast('保存しました')});
+    async f=>{const meta={...strip(a),title:String(f.get('title')||'').trim()||a.title,subject:String(f.get('subject')||'').trim()||'その他',tags:parseTags(f.get('tags'))};
+      if(html){const rev=(a.rev||0)+1,n=Math.ceil(html.length/CH),pg=$('arcpg');pg.hidden=false;
+        try{for(let i=0;i<n;i++){await arcPutPart(id,i,html.slice(i*CH,(i+1)*CH),rev);pg.firstElementChild.style.width=Math.round((i+1)/(n+1)*100)+'%'}}
+        catch(x){$('er').textContent='入れ替えられませんでした。電波の良いところでもう一度お試しください';return false}
+        Object.assign(meta,{rev,parts:n,size:new Blob([html]).size,fname:file.name,updatedAt:Date.now()});await put('archive',id,meta);arcMem[id+':'+rev]=html;
+        arcDelParts(id,a.rev,a.parts);toast('ファイルを入れ替えました');return}
+      await put('archive',id,meta);toast('保存しました')});
+  $('arcf').addEventListener('change',async e=>{const fl=e.target.files[0];if(!fl)return;if(fl.size>15*1048576){$('er').textContent='15MB までのファイルにしてください';return}
+    html=await fl.text();file=fl;$('arcfn').textContent=`新しいファイル：${fl.name}（${kb(fl.size)}）　保存すると入れ替わります`;$('er').textContent=''});
   $('arcdel').onclick=async()=>{if(!confirm(`「${a.title}」をアーカイブから削除しますか？家族のスマホからも消えます。`))return;
-    await del('archive',id);for(let i=0;i<(a.parts||1);i++){if(db){try{await db.collection('archiveParts').doc(id+'_'+i).delete()}catch(e){}}else{try{localStorage.removeItem('gn-arc-'+id+'_'+i)}catch(e){}}}delete arcMem[id];toast('削除しました');close()}}
+    await del('archive',id);await arcDelParts(id,a.rev,a.parts);Object.keys(arcMem).forEach(k=>{if(k.startsWith(id+':'))delete arcMem[k]});toast('削除しました');close()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||tab!=='arc')return;const a=b.dataset.a;
   if(a==='arcadd'){arcAddSheet()}else if(a==='arcsub'){arcSub=b.dataset.v;render()}else if(a==='arctag'){arcTag=arcTag===b.dataset.v?'':b.dataset.v;render()}
   else if(a==='arcedit'){e.stopPropagation();arcEditSheet(b.dataset.id)}else if(a==='arcopen'){if(e.target.closest('.more'))return;arcOpen(b.dataset.id)}},true);
@@ -1114,6 +1127,10 @@ document.addEventListener('pointerdown',e=>{
     lp={x,y,row,timer:setTimeout(()=>{if(!lp)return;lp=null;if(beginDrag(gp,x,y,null,true)){row.classList.add('held');justDragged=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},380)};
     row.classList.add('pressing');return}
   const g=e.target.closest('.grip,.blk');if(!g||e.target.closest('.bx'))return;
+  // スマホ：予定表のブロックも長押ししてから動かす（なぞるだけならスクロール）
+  if(g.classList.contains('blk')&&e.pointerType==='touch'){const x=e.clientX,y=e.clientY,tg=e.target;
+    lp={x,y,row:g,timer:setTimeout(()=>{if(!lp)return;lp=null;g.classList.remove('pressing');if(beginDrag(g,x,y,tg,true)){g.classList.add('held');justDragged=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},400)};
+    g.classList.add('pressing');return}
   if(!beginDrag(g,e.clientX,e.clientY,e.target,false))return;
   if(!drag.isB)e.preventDefault();
 });
@@ -1139,10 +1156,12 @@ document.addEventListener('pointermove',e=>{
   dragCalc();
 },{passive:false});
 function endDrag(ok){if(!drag)return;const d0=drag;drag=null;document.body.classList.remove('dragging');const gh=$('ghost');if(gh)gh.remove();cancelAnimationFrame(asRAF);asRAF=0;
-  document.querySelectorAll('.dr.held,.dr.pressing').forEach(r=>r.classList.remove('held','pressing'));
+  document.querySelectorAll('.dr.held,.dr.pressing,.blk.held,.blk.pressing').forEach(r=>r.classList.remove('held','pressing'));
   if(!d0.moved)return;justDragged=true;setTimeout(()=>justDragged=false,120);
-  if(ok&&d0.res&&d0.t.life){setLife(d0.d,d0.t.life,{at:hm(d0.res.at),len:d0.res.len});return}
-  if(ok&&d0.res){setPlan(d0.t,d0.d,{at:hm(d0.res.at),len:d0.res.len});toast(`「${d0.v.t||d0.t.title}」${hm(d0.res.at)}〜${hm(d0.res.at+d0.res.len)}`)}else render()}
+  if(ok&&d0.res&&d0.t.life){const pv={at:d0.v.at,len:d0.v.len};setLife(d0.d,d0.t.life,{at:hm(d0.res.at),len:d0.res.len});toast(`「${d0.t.title}」${hm(d0.res.at)}〜${hm(d0.res.at+d0.res.len)}`,()=>setLife(d0.d,d0.t.life,pv));return}
+  if(ok&&d0.res){const pv=planEntry(d0.t,d0.d);setPlan(d0.t,d0.d,{at:hm(d0.res.at),len:d0.res.len});toast(`「${d0.v.t||d0.t.title}」${hm(d0.res.at)}〜${hm(d0.res.at+d0.res.len)}`,()=>restorePlan(d0.t.id,d0.d,pv))}else render()}
+function planEntry(t,d){const v=(t.plan||{})[d];return v?JSON.parse(JSON.stringify(v)):null}
+async function restorePlan(id,d,pv){const t=st.tasks.find(x=>x.id===id);if(!t)return;const plan={...(t.plan||{})};if(pv)plan[d]=pv;else delete plan[d];t.plan=plan;render();if(db){try{await db.collection('tasks').doc(t.id).set({...strip(t),plan})}catch(e){fail()}}toast('元に戻しました')}
 document.addEventListener('pointerup',()=>endDrag(true));
 document.addEventListener('pointercancel',()=>endDrag(false));
 function planDays(t){const sp=spanOf(t);if(!sp)return[];const r=[];for(let d=sp[0];d<=sp[1]&&r.length<62;d=shift(d,1))r.push(d);return r}
@@ -1237,7 +1256,7 @@ $('main').addEventListener('click',async e=>{
     await setPlan(t,d,{ok});if(ok){toast(`「${lab}」完了`);cheer(d,t.subject,document.querySelector(`${b.classList.contains('bck')?'.blk .bck':'.dr .ck'}[data-id="${CSS.escape(t.id)}"][data-d="${d}"]`)||b)}}
   else if(a==='addlife'){lifeSheet(b.dataset.d,null)}
   else if(a==='unlife'){const d=b.dataset.d,k=b.dataset.k,L=lifeOn(d).find(x=>x.key===k);await setLife(d,k,{off:true});if(L)toast(`「${L.title}」を外しました`,()=>setLife(d,k,{off:false}))}
-  else if(a==='unsch'){const t=st.tasks.find(x=>x.id===b.dataset.id);if(t)await setPlan(t,b.dataset.d,{at:null})}
+  else if(a==='unsch'){const t=st.tasks.find(x=>x.id===b.dataset.id);if(t){const d=b.dataset.d,pv=planEntry(t,d);await setPlan(t,d,{at:null});toast(`「${(pv&&pv.t)||t.title}」を予定表から外しました`,()=>restorePlan(t.id,d,pv))}}
   else if(a==='plan'){const t=st.tasks.find(x=>x.id===b.dataset.id);if(t)planSheet(t)}
   else if(a==='dplan'){const t=st.tasks.find(x=>x.id===b.dataset.id);if(t)dayTaskSheet(t,b.dataset.d)}
   else if(a==='edit'){const t=st.tasks.find(x=>x.id===b.dataset.id);if(t)taskSheet(t)}
