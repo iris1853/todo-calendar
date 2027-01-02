@@ -386,7 +386,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .seg button{font-weight:500}
 .tabs button{font-weight:500}
 .hd h1{font-weight:500}
-.hd h1{white-space:nowrap;display:flex;align-items:center;gap:10px;color:var(--ink)!important;font-weight:600!important;letter-spacing:.01em!important;font-size:20px}
+.hd h1{white-space:nowrap;min-width:max-content;display:flex;align-items:center;gap:10px;color:var(--ink)!important;font-weight:600!important;letter-spacing:.01em!important;font-size:20px}
 .appic{flex:none;width:32px;height:32px;border-radius:9px;background:#ff5a36;position:relative;display:grid;place-items:center;box-shadow:0 3px 8px rgba(255,90,54,.3)}
 .appic::before,.appic::after{content:"";position:absolute;top:-4px;width:4px;height:9px;border-radius:2px;background:#c63b1d}.appic::before{left:9px}.appic::after{right:9px}
 .appic svg{margin-top:4px}@media(max-width:520px){.hd h1{font-size:18px}}
@@ -446,7 +446,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 /* 写真で登録 */
 .camb{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1.5px solid color-mix(in srgb,var(--ac) 45%,var(--line));color:var(--ac);background:var(--bg);border-radius:50%;cursor:pointer;flex:none}.camb svg{width:22px;height:22px}
 .camb:hover{background:color-mix(in srgb,var(--ac) 8%,var(--bg))}
-@media(max-width:700px){.hd h1{flex:1 1 auto!important;order:1}.camb{order:2;width:40px;height:40px}.hd .tabs{order:3}}
+@media(max-width:900px){.hd h1{flex:1 1 auto!important;order:1}.camb{order:2;width:40px;height:40px}.hd .tabs{order:3}}
 .imp h3{margin:0 0 4px}.imp .lead{font-size:13px;color:var(--mute);margin:0 0 14px;line-height:1.7}
 .pick{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed color-mix(in srgb,var(--ac) 40%,var(--line));border-radius:14px;padding:22px 12px;color:var(--ac);font-weight:600;cursor:pointer;text-align:center}
 .pick small{color:var(--mute);font-weight:400;font-size:12px}
@@ -500,7 +500,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .blk.ok .bck svg{display:block;width:24px;height:24px;flex:none}
 .blk:not(.life){padding-left:32px}
 @media(max-width:700px){.blk .bck{width:18px;height:18px;left:4px}.blk.ok .bck svg{width:21px;height:21px}.blk:not(.life){padding-left:26px}}
-@media(max-width:700px){.hd{flex-wrap:wrap;row-gap:8px;padding-top:10px;padding-bottom:10px}.hd h1{flex:1 0 100%}.hd .tabs{flex:1 0 100%;display:flex}.hd .tabs button{flex:1;padding:6px 4px;min-height:38px}}
+@media(max-width:900px){.hd{flex-wrap:wrap;row-gap:8px;padding-top:10px;padding-bottom:10px}.hd h1{flex:1 0 100%}.hd .tabs{flex:1 0 100%;display:flex}.hd .tabs button{flex:1;padding:6px 4px;min-height:38px}}
 .mb{display:inline-flex;gap:6px;margin-left:10px}
 .nav:has(.mb) .t{flex:0 0 auto}.nav .sp{flex:1}
 .mb .sm{min-width:44px}
@@ -1277,10 +1277,11 @@ async function setSheet(isNew){const link=famLink(famCode);
   $('impjson').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){$('er').textContent='読み込めないファイルです';return}
     if(!d||d.app!=='To Do Calendar'){$('er').textContent='To Do Calendar のファイルではありません';return}
     const n=['events','exams','tasks','life'].reduce((a,c)=>a+(Array.isArray(d[c])?d[c].length:0),0);
-    if(!confirm(`${n}件のデータを読み込みます。同じものは上書きされます。よろしいですか？`))return;
+    const rm=[];const R=d.remove&&typeof d.remove==='object'?d.remove:{};for(const c of ['events','exams','tasks','life'])for(const id of (Array.isArray(R[c])?R[c]:[]))if(id)rm.push([c,String(id).replace(/\//g,'_')]);
+    if(!confirm(`${n?n+'件のデータを読み込みます。同じものは上書きされます。':''}${rm.length?rm.length+'件を削除します。':''}よろしいですか？`))return;
     const items=[];if(d.tt&&typeof d.tt==='object')items.push(['timetable/main',d.tt]);
     for(const c of ['events','exams','tasks','life'])for(const x of (Array.isArray(d[c])?d[c]:[])){if(!x||!x.id)continue;const {id,...v}=x;items.push([c+'/'+String(id).replace(/\//g,'_'),v])}
-    try{await db.batchSet(items);toast(`${n}件を読み込みました`);close()}catch(x){$('er').textContent='読み込みに失敗しました。電波の良いところでもう一度お試しください'}};
+    try{if(items.length)await db.batchSet(items);for(const [c,id] of rm)await db.collection(c).doc(id).delete();toast([n?`${n}件を読み込みました`:'',rm.length?`${rm.length}件を削除しました`:''].filter(Boolean).join('・'));close()}catch(x){$('er').textContent='読み込みに失敗しました。電波の良いところでもう一度お試しください'}};
   $('famout').onclick=()=>{if(!confirm('このスマホの家族コードを切り替えますか？'))return;try{localStorage.removeItem('tdc-fam')}catch(e){}location.hash='';location.reload()}}
 async function fbConnect(fam){const B='https://www.gstatic.com/firebasejs/10.14.1/';
   const [A,U,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
