@@ -40,7 +40,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 <header><div class="wrap hd"><h1><span class="appic" aria-hidden="true"><svg viewBox="0 0 18 14" width="18" height="14"><path d="M2 7.5 L7 12 L16 2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>To Do Calendar</h1>
   <button class="camb" id="camb" type="button" aria-label="写真で登録" title="写真で登録"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
   <button class="camb setb" id="setb" type="button" aria-label="家族と設定" title="家族と設定" hidden><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3 1a7.5 7.5 0 0 0-2.6-1.5L14.2 2.6h-4l-.4 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.3 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
-  <nav class="tabs" role="tablist" id="tabs"><button role="tab" data-tab="cal" aria-selected="true">カレンダー</button><button role="tab" data-tab="hw" aria-selected="false">やること</button><button role="tab" data-tab="day" aria-selected="false">今日</button></nav>
+  <nav class="tabs" role="tablist" id="tabs"><button role="tab" data-tab="cal" aria-selected="true">カレンダー</button><button role="tab" data-tab="hw" aria-selected="false">やること</button><button role="tab" data-tab="day" aria-selected="false">今日</button><button role="tab" data-tab="arc" aria-selected="false">アーカイブ</button></nav>
 </div></header>
 <div id="note"></div>
 
@@ -213,7 +213,7 @@ main{padding:16px 0 80px}
 #toast button{background:none;border:0;color:#9db7ff;font-weight:700;min-height:34px}
 </style>
 <div id="ov" role="dialog" aria-modal="true"><div id="sh"></div></div>
-<div id="hanko" aria-hidden="true"></div><canvas id="cf" aria-hidden="true"></canvas><div id="yay" role="status"></div><div id="clr" role="status" aria-live="polite"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg><div id="toast"><span id="tt"></span><button id="tu" hidden>元に戻す</button></div>
+<div id="hanko" aria-hidden="true"></div><canvas id="cf" aria-hidden="true"></canvas><div id="yay" role="status"></div><div id="clr" role="status" aria-live="polite"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg><div id="viewer" hidden role="dialog" aria-modal="true" aria-label="アーカイブを見る"><div class="vh"><button type="button" id="vclose" aria-label="閉じる">×</button><b id="vtitle"></b></div><div class="vload" id="vload">読み込み中…</div><iframe id="vframe" title="アーカイブの中身" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals" hidden></iframe></div><div id="toast"><span id="tt"></span><button id="tu" hidden>元に戻す</button></div>
 
 <style>
 /* ===== 全体をカレンダー（月）と同じシンプルな見た目にそろえる ===== */
@@ -414,6 +414,35 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .qr{display:grid;place-items:center;margin:12px 0}.qr svg{width:180px;height:180px}
 .setg h4{margin:18px 0 6px;font-size:14px}.setg p{font-size:13px;color:var(--mute);margin:0 0 8px;line-height:1.6}
 .setg .row{display:flex;gap:8px;flex-wrap:wrap}.setg .row>*{flex:1 1 140px}
+
+/* アーカイブ */
+@media(max-width:520px){.tabs button{padding:8px 6px;font-size:13.5px}}
+.arc h2{margin:0;font-size:20px}.arc .top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}.arc .top .sp{flex:1}
+.arc .add{border:1.5px solid color-mix(in srgb,var(--ac) 45%,var(--line));color:var(--ac);background:var(--bg);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
+.arc .q{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:34px}
+.chip.s{border-color:color-mix(in srgb,var(--sc) 45%,var(--line));color:var(--sc)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.chip.s[aria-pressed=true]{background:var(--sc);border-color:var(--sc);color:#fff}
+.arc h3{font-size:14px;color:var(--sc);margin:18px 0 8px;display:flex;align-items:center;gap:8px}.arc h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--sc)}
+.arc h3 em{font-style:normal;font-weight:400;color:var(--mute);font-size:12px}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.acard{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:12px;padding:12px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.acard:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.acard .ic{flex:none;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--sc) 14%,var(--bg));color:var(--sc);display:grid;place-items:center}
+.acard .tx{flex:1;min-width:0}.acard b{display:block;font-size:15px;line-height:1.4;font-weight:600}
+.acard small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.acard .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.acard .tg span{font-size:11px;background:var(--sub);color:var(--mute);border-radius:6px;padding:1px 7px}
+.acard .more{flex:none;border:0;background:none;color:var(--mute);width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer}.acard .more:hover{background:var(--sub)}
+.arc .empty{border:2px dashed var(--line);border-radius:14px;padding:30px 16px;text-align:center;color:var(--mute);font-size:14px;line-height:1.8}
+#viewer{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+#viewer .vh{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--bg)}
+#viewer .vh b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewer .vh button{border:0;background:var(--sub);color:var(--ink);width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
+#viewer iframe{flex:1;width:100%;border:0;background:#fff}
+#viewer .vload{flex:1;display:grid;place-items:center;color:var(--mute)}
+.prog2{height:8px;border-radius:99px;background:var(--sub);overflow:hidden;margin:10px 0}.prog2 i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
 /* 写真で登録 */
 .camb{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1.5px solid color-mix(in srgb,var(--ac) 45%,var(--line));color:var(--ac);background:var(--bg);border-radius:50%;cursor:pointer;flex:none}.camb svg{width:22px;height:22px}
 .camb:hover{background:color-mix(in srgb,var(--ac) 8%,var(--bg))}
@@ -528,7 +557,7 @@ const COL=[[/代数|幾何|数学/,'#2f80ff'],[/国語|読解|言語文化|古�
 const sc=s=>{s=String(s||'');for(const [r,c] of COL)if(r.test(s))return c;return '#8a8f96'};
 const short=s=>String(s||'').replace(/[（(].*?[）)]/g,'')||String(s||'');
 
-const st={tt:{},events:[],exams:[],tasks:[],life:[]};
+const st={tt:{},events:[],exams:[],tasks:[],life:[],archive:[]};
 const openW=new Set();
 let dSel=null;
 let db=null,tab='cal',mOff=0,sel=null,wOff=0,cMode='week',cwOff=0,tdOff=0,hSel=null;
@@ -805,6 +834,69 @@ function lifeSheet(d,b){
 }
 
 
+
+/* ===== アーカイブ（学習用HTML） ===== */
+let arcSub='',arcTag='',arcQ='';const arcMem={};const CH=250000;
+function arcSubjects(){return [...new Set(st.archive.map(a=>a.subject||'その他'))].sort((a,b)=>a.localeCompare(b,'ja'))}
+function arcTags(){const m={};st.archive.forEach(a=>(a.tags||[]).forEach(t=>m[t]=(m[t]||0)+1));return Object.keys(m).sort((a,b)=>m[b]-m[a]||a.localeCompare(b,'ja'))}
+function kb(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB'}
+function vArc(){const subs=arcSubjects(),tags=arcTags(),q=arcQ.trim().toLowerCase();
+  const L=st.archive.filter(a=>(!arcSub||(a.subject||'その他')===arcSub)&&(!arcTag||(a.tags||[]).includes(arcTag))&&(!q||(a.title+' '+(a.tags||[]).join(' ')+' '+(a.subject||'')).toLowerCase().includes(q))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  let h=`<div class="arc"><div class="top"><h2>アーカイブ</h2><span class="sp"></span><button class="add" data-a="arcadd">＋ 追加</button></div>`;
+  if(!st.archive.length)return h+`<div class="empty">学習用に作った HTML ファイルをここにしまっておけます。<br>「＋ 追加」からファイルを選ぶと、家族のスマホでも開けるようになります。</div></div>`;
+  h+=`<input class="q" id="arcq" type="search" placeholder="さがす（題名・タグ）" value="${esc(arcQ)}" aria-label="アーカイブをさがす">`;
+  h+=`<div class="chips" role="group" aria-label="科目でしぼる"><button class="chip" data-a="arcsub" data-v="" aria-pressed="${!arcSub}">すべて</button>${subs.map(x=>`<button class="chip s" style="--sc:${sc(x)}" data-a="arcsub" data-v="${esc(x)}" aria-pressed="${arcSub===x}">${esc(x)}</button>`).join('')}</div>`;
+  if(tags.length)h+=`<div class="chips" role="group" aria-label="タグでしぼる">${tags.map(x=>`<button class="chip" data-a="arctag" data-v="${esc(x)}" aria-pressed="${arcTag===x}">#${esc(x)}</button>`).join('')}</div>`;
+  if(!L.length)h+=`<div class="empty">見つかりませんでした</div>`;
+  const groups={};L.forEach(a=>(groups[a.subject||'その他']=groups[a.subject||'その他']||[]).push(a));
+  for(const g of Object.keys(groups).sort((a,b)=>a.localeCompare(b,'ja')))h+=`<h3 style="--sc:${sc(g)}">${esc(g)}<em>${groups[g].length}件</em></h3><div class="acards">${groups[g].map(a=>`<div class="acard" role="button" tabindex="0" style="--sc:${sc(g)}" data-a="arcopen" data-id="${esc(a.id)}"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="tx"><b>${esc(a.title)}</b><small>${esc(fmt(new Date(a.createdAt||Date.now()).toLocaleDateString('sv')))}　${kb(a.size||0)}</small>${(a.tags||[]).length?`<span class="tg">${a.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</span>`:''}</span><button class="more" data-a="arcedit" data-id="${esc(a.id)}" aria-label="${esc(a.title)}の編集">⋯</button></div>`).join('')}</div>`;
+  return h+'</div>'}
+function parseTags(v){return [...new Set(String(v||'').split(/[,、，\s#]+/).map(x=>x.trim()).filter(Boolean))].slice(0,10)}
+function arcForm(a){const subs=[...new Set([...subjects(),...arcSubjects()])];
+  return `<div class="f"><label for="arct">題名</label><input id="arct" name="title" value="${esc(a.title||'')}" required maxlength="80"></div>
+  <div class="f"><label for="arcs">科目</label><input id="arcs" name="subject" value="${esc(a.subject||'')}" list="arcsubs" placeholder="例：英語"><datalist id="arcsubs">${subs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+  <div class="f"><label for="arcg">タグ（スペースか「、」で区切る）</label><input id="arcg" name="tags" value="${esc((a.tags||[]).join(' '))}" placeholder="例：キング牧師 地図"></div>`}
+function arcAddSheet(){let file=null,html='';
+  sheet(`<div class="imp"><h3>アーカイブに追加</h3><p class="lead">学習用に作った HTML ファイルを選んでください。家族のスマホでも開けるようになります。</p>
+    <label class="pick"><span>HTML ファイルを選ぶ</span><small id="arcfn">まだ選んでいません</small><input type="file" id="arcf" accept=".html,.htm,text/html"></label>
+    <form id="arcform" style="margin-top:12px">${arcForm({})}<div class="prog2" id="arcpg" hidden><i></i></div><div class="err" id="er"></div>
+    <div class="bt"><button type="button" class="gh" data-x>やめる</button><button class="pri" id="arcgo" disabled>追加する</button></div></form></div>`,null);
+  $('arcf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>15*1048576){$('er').textContent='15MB までのファイルにしてください';return}
+    html=await f.text();file=f;$('arcfn').textContent=`${f.name}（${kb(f.size)}）`;
+    const t=(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1];const fm=$('arcform');if(!fm.title.value)fm.title.value=(t?t.replace(/\s+/g,' ').trim():f.name.replace(/\.html?$/i,'')).slice(0,80);$('arcgo').disabled=false;$('er').textContent=''});
+  $('arcform').addEventListener('submit',async e=>{e.preventDefault();if(!html)return;const fm=e.target,btn=$('arcgo');btn.disabled=true;
+    const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=Math.ceil(html.length/CH),pg=$('arcpg');pg.hidden=false;
+    const meta={title:fm.title.value.trim()||'無題',subject:fm.subject.value.trim()||'その他',tags:parseTags(fm.tags.value),size:new Blob([html]).size,parts:n,fname:file.name,createdAt:Date.now()};
+    try{for(let i=0;i<n;i++){await arcPutPart(id,i,html.slice(i*CH,(i+1)*CH));pg.firstElementChild.style.width=Math.round((i+1)/(n+1)*100)+'%'}
+      await put('archive',id,meta);pg.firstElementChild.style.width='100%';arcMem[id]=html;toast('アーカイブに追加しました');close();if(tab!=='arc'){tab='arc';render()}}
+    catch(x){btn.disabled=false;$('er').textContent='追加できませんでした。電波の良いところでもう一度お試しください'}})}
+async function arcPutPart(id,i,s){if(db){await db.collection('archiveParts').doc(id+'_'+i).set({aid:id,i,s});return}try{localStorage.setItem('gn-arc-'+id+'_'+i,s)}catch(e){}}
+function getOnce(ref){if(ref.get)return ref.get();return new Promise((res,rej)=>{let u=null;u=ref.onSnapshot(s=>{try{u&&u()}catch(e){}res(s)},rej)})}
+async function arcLoad(a,onP){if(arcMem[a.id])return arcMem[a.id];let out='';
+  for(let i=0;i<(a.parts||1);i++){let s=null;if(db){const d=await getOnce(db.collection('archiveParts').doc(a.id+'_'+i));s=d.exists?(d.data()||{}).s:null}else{try{s=localStorage.getItem('gn-arc-'+a.id+'_'+i)}catch(e){}}
+    if(s==null)throw new Error('missing');out+=s;onP&&onP((i+1)/(a.parts||1))}
+  arcMem[a.id]=out;return out}
+const LS_SHIM='<script>try{window.localStorage.getItem("x")}catch(e){try{var m={};Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}})}catch(_){}}<\/script>';
+async function arcOpen(id){const a=st.archive.find(x=>x.id===id);if(!a)return;const v=$('viewer'),fr=$('vframe'),ld=$('vload');
+  $('vtitle').textContent=a.title;fr.hidden=true;fr.removeAttribute('srcdoc');ld.hidden=false;ld.textContent='読み込み中…';v.hidden=false;document.body.style.overflow='hidden';history.pushState({viewer:1},'');
+  try{const html=await arcLoad(a,p=>{ld.textContent=`読み込み中… ${Math.round(p*100)}%`});if(v.hidden)return;
+    fr.srcdoc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+LS_SHIM):LS_SHIM+html;fr.hidden=false;ld.hidden=true}
+  catch(e){ld.textContent='開けませんでした。電波の良いところでもう一度お試しください'}}
+function arcClose(fromPop){const v=$('viewer');if(v.hidden)return;v.hidden=true;$('vframe').removeAttribute('srcdoc');document.body.style.overflow='';if(!fromPop&&history.state&&history.state.viewer)history.back()}
+$('vclose').addEventListener('click',()=>arcClose(false));
+addEventListener('popstate',()=>arcClose(true));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('viewer').hidden)arcClose(false)});
+function arcEditSheet(id){const a=st.archive.find(x=>x.id===id);if(!a)return;
+  sheet(`<form class="imp"><h3>アーカイブを編集</h3>${arcForm(a)}<div class="err" id="er"></div>
+    <div class="bt"><button type="button" class="gh" id="arcdel" style="margin-right:auto;color:var(--red)">削除</button><button type="button" class="gh" data-x>やめる</button><button class="pri">保存</button></div></form>`,
+    async f=>{await put('archive',id,{...strip(a),title:String(f.get('title')||'').trim()||a.title,subject:String(f.get('subject')||'').trim()||'その他',tags:parseTags(f.get('tags'))});toast('保存しました')});
+  $('arcdel').onclick=async()=>{if(!confirm(`「${a.title}」をアーカイブから削除しますか？家族のスマホからも消えます。`))return;
+    await del('archive',id);for(let i=0;i<(a.parts||1);i++){if(db){try{await db.collection('archiveParts').doc(id+'_'+i).delete()}catch(e){}}else{try{localStorage.removeItem('gn-arc-'+id+'_'+i)}catch(e){}}}delete arcMem[id];toast('削除しました');close()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||tab!=='arc')return;const a=b.dataset.a;
+  if(a==='arcadd'){arcAddSheet()}else if(a==='arcsub'){arcSub=b.dataset.v;render()}else if(a==='arctag'){arcTag=arcTag===b.dataset.v?'':b.dataset.v;render()}
+  else if(a==='arcedit'){e.stopPropagation();arcEditSheet(b.dataset.id)}else if(a==='arcopen'){if(e.target.closest('.more'))return;arcOpen(b.dataset.id)}},true);
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.acard');if(c&&(e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();arcOpen(c.dataset.id)}});
+document.addEventListener('input',e=>{if(e.target.id==='arcq'){arcQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('arcq');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}}});
 /* ===== 写真で登録 ===== */
 let sampleP=null;function getSample(){if(!sampleP)sampleP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){return null}})();return sampleP}
 let impImgs=[];
@@ -1087,7 +1179,7 @@ function render(){
   saveLocal();try{document.documentElement.style.setProperty('--hdh',(document.querySelector('header').offsetHeight+8)+'px')}catch(e){}
   for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.tab===tab);
   if(needFam){$('main').innerHTML=famJoinHTML();lastTab=null;return}
-  $('main').innerHTML=tab==='cal'?vCal():tab==='day'?vToday():vHw();
+  $('main').innerHTML=tab==='cal'?vCal():tab==='day'?vToday():tab==='arc'?vArc():vHw();
   if(prev)flipPlay(prev);lastTab=tab;
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}});
@@ -1174,7 +1266,7 @@ async function fbConnect(fam){const B='https://www.gstatic.com/firebasejs/10.14.
   try{fs=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
   await U.signInAnonymously(U.getAuth(app));
   const base=['families',fam],P=p=>F.doc(fs,...base,...p.split('/'));
-  const docApi=ref=>({set:d=>F.setDoc(ref,d),update:d=>F.updateDoc(ref,d),delete:()=>F.deleteDoc(ref),onSnapshot:(cb,err)=>F.onSnapshot(ref,{includeMetadataChanges:true},s=>cb({exists:s.exists(),data:()=>s.data(),metadata:s.metadata}),err)});
+  const docApi=ref=>({get:()=>F.getDoc(ref).then(s=>({exists:s.exists(),data:()=>s.data()})),set:d=>F.setDoc(ref,d),update:d=>F.updateDoc(ref,d),delete:()=>F.deleteDoc(ref),onSnapshot:(cb,err)=>F.onSnapshot(ref,{includeMetadataChanges:true},s=>cb({exists:s.exists(),data:()=>s.data(),metadata:s.metadata}),err)});
   return {collection:c=>{const col=F.collection(fs,...base,c);return {add:d=>F.addDoc(col,d),doc:id=>docApi(F.doc(col,id)),onSnapshot:(cb,err)=>F.onSnapshot(col,{includeMetadataChanges:true},s=>cb({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:s.metadata}),err)}},
     doc:p=>docApi(P(p)),
     batchSet:async items=>{for(let i=0;i<items.length;i+=400){const b=F.writeBatch(fs);for(const [p,d] of items.slice(i,i+400))b.set(P(p),d);await b.commit()}}}}
@@ -1185,6 +1277,7 @@ function subscribe(onErr){const tm=setTimeout(()=>note('データにまだ接続
   const ok=s=>{if(!s.metadata||!s.metadata.fromCache){clearTimeout(tm);note('')}};
   const err=()=>{clearTimeout(tm);onErr()};
   for(const c of ['events','exams','tasks','life'])db.collection(c).onSnapshot(s=>{st[c]=s.docs.map(d=>({id:d.id,...d.data()}));ok(s);render()},err);
+  db.collection('archive').onSnapshot(s=>{st.archive=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='arc')render()},()=>{});
   db.doc('timetable/main').onSnapshot(s=>{st.tt=s.exists?{...s.data()}:{};render()},err)}
 $('setb').addEventListener('click',()=>setSheet(false));
 /* ---- 起動 ---- */
@@ -1194,7 +1287,7 @@ function seed(){st.tt=JSON.parse(JSON.stringify(SEED.tt));st.events=SEED.events.
   if(SEED.tasks){st.tasks=SEED.tasks.map(t=>({...t}));return}
   st.tasks=[T('代数','問題集','体系問題集 代数編 280番〜300番',0,2),T('英語','キクタン','Day29〜Day32（1日1Day）',0,3),T('国語読解','漢字練習','オールクリア 3級① p.4〜9',1,4),T('地理','白地図ワーク','p.28・29 を色分けして仕上げる',2,2,true),T('地学','ノートの見直し','⑪章 天体の1日の動き',3,5)]}
 function note(html){const n=$('note');n.innerHTML=html;n.style.display=html?'block':'none'}
-if(demo){let s=null;try{s=JSON.parse(localStorage.getItem('gn-simple-w')||'null')}catch(e){}if(s&&s.tt){Object.assign(st,s);if(s.seedVer!==SEED.ver){st.tt=JSON.parse(JSON.stringify(SEED.tt));st.events=SEED.events.map((v,i)=>({id:'e'+i,...v}));st.exams=SEED.exams.map((v,i)=>({id:'x'+i,...v}))}}else seed();st.seedVer=SEED.ver;
+if(demo){st.archive=[];let s=null;try{s=JSON.parse(localStorage.getItem('gn-simple-w')||'null')}catch(e){}if(s&&s.tt){Object.assign(st,s);if(s.seedVer!==SEED.ver){st.tt=JSON.parse(JSON.stringify(SEED.tt));st.events=SEED.events.map((v,i)=>({id:'e'+i,...v}));st.exams=SEED.exams.map((v,i)=>({id:'x'+i,...v}))}}else seed();st.seedVer=SEED.ver;
   }
 render();
 (async()=>{
