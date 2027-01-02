@@ -418,6 +418,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .blk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s,box-shadow .15s}.blk.pressing{filter:brightness(.96)}.blk.held{transform:scale(1.03);box-shadow:0 8px 22px rgba(0,0,0,.18);z-index:5}
 
 /* セルフチェック */
+.ckcom{background:var(--sub);border-radius:10px;padding:8px 10px;margin:2px 0 10px}.ckh{font-size:12px;font-weight:700;color:var(--mute);margin:0 0 4px}.ckc{font-size:13px;color:var(--mute);padding:3px 0 3px 18px;position:relative;line-height:1.45}.ckc::before{content:"✓";position:absolute;left:2px;color:#10b981;font-weight:700}
 .cks{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.ckr{display:flex;gap:6px}.ckr input{flex:1}
 .ckx{flex:none;width:40px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);border-radius:10px;font-size:16px;cursor:pointer}
 #scd{position:fixed;inset:0;z-index:40;background:rgba(10,12,16,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -425,7 +426,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .scbox{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
 @media(min-width:600px){#scd{align-items:center}.scbox{border-radius:18px}}
 .scbox h3{margin:0;font-size:18px}.scs{font-size:12.5px;font-weight:700;margin:3px 0 6px}
-.scl{font-size:12px;font-weight:700;color:var(--mute);margin:12px 0 4px}
+.scl{font-size:12px;font-weight:700;color:var(--mute);margin:12px 0 4px}.scnone{font-size:13.5px;color:var(--mute);margin:10px 0}
 .scq{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;margin:6px 0;font-size:14px;line-height:1.45}
 .scq>span:first-child{flex:1}.scb{flex:none;display:flex;gap:6px}
 .scb button{min-height:36px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -785,7 +786,7 @@ function taskSheet(t,subj,start,due){
     <div class="f"><label for="ft">内容</label><input name="t" id="ft" required maxlength="60" value="${esc(v.title)}" placeholder="例：問題集"></div>
     <div class="f"><label for="fd">やること（ページ・問題番号など）</label><textarea name="d" id="fd" maxlength="300" placeholder="例：p.12〜18、問1〜問5">${esc(v.detail||'')}</textarea></div>
     <div class="two"><div class="f"><label for="fa">始める日</label><input type="date" name="a" id="fa" value="${esc(v.start||'')}"></div><div class="f"><label for="fb">締切</label><input type="date" name="b" id="fb" required value="${esc(v.due||'')}"></div></div>
-    <div class="f"><label>完了の前の確認（この課題だけ）</label><div class="cks" id="cks">${(v.checks||[]).map(ckRow).join('')}</div><button type="button" class="sm" id="ckadd">＋ 確認を追加</button></div>
+    <div class="f"><label>完了の前の確認</label><div class="cks" id="cks">${taskChecks(t).map(ckRow).join('')}</div><button type="button" class="sm" id="ckadd">＋ 確認を追加</button></div>
     ${btns(t?'<button type="button" class="gh" id="fdel" style="margin-right:auto;color:var(--red)">削除</button>':'')}</form>`,
   async f=>{
     let s=f.get('s');if(s==='__other')s=String(f.get('so')||'').trim();
@@ -1072,23 +1073,24 @@ function reviewSheet(R){const n=R.tasks.length+R.events.length+R.exams.length;
 $('camb').addEventListener('click',importSheet);
 
 /* ===== 完了の前のセルフチェック ===== */
-const COMMON_CK=['今日予定した範囲は、全部終わった？','丸つけ・解き直し・清書など、必要な仕上げまで終わった？','何も見ずに、自分でできる状態になった？'];
+/* 確認の行がまだない課題には、最初からこの2つを入れる（消したり直したりできる） */
+const DEFAULT_CK=['丸つけした','解き直しした'];
+function taskChecks(t){return Array.isArray(t&&t.checks)?t.checks.filter(Boolean):DEFAULT_CK.slice()}
 function ckRow(v){return `<div class="ckr"><input name="ck" maxlength="40" value="${esc(v)}" placeholder="例：×の問題を解き直した" aria-label="確認の項目"><button type="button" class="ckx" aria-label="この確認を消す">×</button></div>`}
-function selfCheck(t,d,onOK){const own=(t.checks||[]).filter(Boolean),v=d?((t.plan||{})[d]||{}):{};
-  const items=[...own.map(q=>({q,g:'own'})),...COMMON_CK.map(q=>({q,g:'com'}))];
-  const row=(it,i)=>`<div class="scq" data-i="${i}"><span>${esc(it.q)}</span><span class="scb"><button type="button" data-v="y" aria-pressed="false">できた</button><button type="button" data-v="n" aria-pressed="false">まだ</button></span></div>`;
+function selfCheck(t,d,onOK){const own=taskChecks(t),v=d?((t.plan||{})[d]||{}):{};
+  const row=(q,i)=>`<div class="scq" data-i="${i}"><span>${esc(q)}</span><span class="scb"><button type="button" data-v="y" aria-pressed="false">できた</button><button type="button" data-v="n" aria-pressed="false">まだ</button></span></div>`;
   let h=`<div class="scbox" role="dialog" aria-modal="true" aria-labelledby="sch"><h3 id="sch">完了の前にセルフチェック</h3><div class="scs" style="color:${sc(t.subject)}">${esc(t.subject)}・${esc(t.title)}　${d?esc(fmt(d))+(v.t?' '+esc(v.t):''):'課題全体'}</div>`;
-  if(own.length)h+=`<div class="scl">この課題の確認</div>`+items.filter(x=>x.g==='own').map((x,i)=>row(x,i)).join('');
-  h+=`<div class="scl">いつもの確認</div>`+items.filter(x=>x.g==='com').map((x,i)=>row(x,own.length+i)).join('');
+  h+=own.length?own.map(row).join(''):`<p class="scnone">この課題には確認の項目がありません。</p>`;
   h+=`<div class="scmsg" id="scmsg" hidden>「まだ」のところを終わらせてから、完了にしよう</div><div class="scst" id="scst" hidden><button type="button" id="scstamp" aria-label="済のはんこを押して完了にする">${hankoSVG(t.subject,d||today(),sc(t.subject))}</button><span>はんこを押して完了！</span></div>
   <div class="bt"><button type="button" class="gh" id="scx">とじる</button><button type="button" class="pri" id="scok" disabled>完了にする</button></div></div>`;
-  const w=$('scd');w.innerHTML=h;w.hidden=false;const ans=new Array(items.length).fill(null);
+  const w=$('scd');w.innerHTML=h;w.hidden=false;const ans=new Array(own.length).fill(null);
   const upd=()=>{const all=ans.every(x=>x==='y'),no=ans.some(x=>x==='n');$('scmsg').hidden=!no;const st0=$('scst'),was=!st0.hidden;st0.hidden=!all;$('scok').hidden=all;
     if(all&&!was){st0.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'});const b=$('scstamp');b.animate&&!RM.matches&&b.animate([{transform:'scale(.4) rotate(-30deg)',opacity:0},{transform:'scale(1.08) rotate(-10deg)',opacity:1},{transform:'scale(1) rotate(-12deg)'}],{duration:420,easing:'ease-out'})}};
   w.querySelectorAll('.scq').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const i=+q.dataset.i;ans[i]=b.dataset.v;
     q.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));q.classList.toggle('y',b.dataset.v==='y');q.classList.toggle('n',b.dataset.v==='n');upd()}));
   const shut=()=>{w.hidden=true;w.innerHTML=''};$('scx').onclick=shut;w.onclick=e=>{if(e.target===w)shut()};
-  $('scstamp').onclick=()=>{const b=$('scstamp');b.disabled=true;buzz(25);const fin=()=>{shut();onOK()};if(b.animate&&!RM.matches){b.animate([{transform:'scale(1) rotate(-12deg)'},{transform:'scale(.82) rotate(-12deg)',filter:'brightness(.9)'},{transform:'scale(1) rotate(-12deg)'}],{duration:260,easing:'ease-in-out'}).onfinish=fin}else fin()};setTimeout(()=>{const f=w.querySelector('.scq button');f&&f.focus()},50)}
+  $('scstamp').onclick=()=>{const b=$('scstamp');b.disabled=true;buzz(25);const fin=()=>{shut();onOK()};if(b.animate&&!RM.matches){b.animate([{transform:'scale(1) rotate(-12deg)'},{transform:'scale(.82) rotate(-12deg)',filter:'brightness(.9)'},{transform:'scale(1) rotate(-12deg)'}],{duration:260,easing:'ease-in-out'}).onfinish=fin}else fin()};
+  if(!own.length)upd();setTimeout(()=>{const f=w.querySelector('.scq button')||$('scstamp');f&&f.focus()},50)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scd').hidden){$('scd').hidden=true;$('scd').innerHTML=''}});
 /* ===== ごほうび ===== */
 const SUMI='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="1"/><text x="20" y="25.6" text-anchor="middle" font-size="15.5" font-weight="700" fill="currentColor" font-family="Zen Kaku Gothic New,Hiragino Sans,sans-serif">済</text></svg>';
